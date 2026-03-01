@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma MEDCOF - ENAMED 4º Ano</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --primary-color: #0b3b60; /* Azul escuro estilo Medcof */
+            --secondary-color: #1a73e8;
+            --text-color: #333;
+            --light-gray: #e0e0e0;
+            --white: #ffffff;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 30px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            height: 12px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background-color: #00d2ff;
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 20px 30px;
+        }
+
+        .category-section {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .topic-list {
+            list-style: none;
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .topic-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .topic-item.completed {
+            background-color: #f0f8ff;
+        }
+
+        .topic-item.completed .topic-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .checkbox-custom {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--secondary-color);
+        }
+
+        .topic-text {
+            flex-grow: 1;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .topic-number {
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-right: 8px;
+            font-size: 0.9em;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 10px 20px;
+            background-color: transparent;
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .content { padding: 15px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Cronograma ENAMED 4º Ano</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressText">0 / 121 concluídos (0%)</span>
+            </div>
+        </header>
+
+        <div class="content" id="scheduleContent">
+            </div>
+
+        <button class="reset-btn" onclick="resetProgress()">Zerar Meu Progresso</button>
+    </div>
+
+    <script>
+        // Dados Estruturados
+        const scheduleData = [
+            {
+                title: "Temas Adicionados e Transversais",
+                items: [
+                    "Ética Médica e Código de Ética do CFM",
+                    "Notificação Obrigatória (Compulsória) e Vigilância Epidemiológica",
+                    "Planeamento Familiar e Contraceção",
+                    "Violência Doméstica contra a Mulher (Lei Maria da Penha)",
+                    "Rastreio de Cancro Colorretal e da Próstata",
+                    "Transtornos de Ansiedade e TEPT",
+                    "Semiologia Neurológica Básica (Pares Cranianos, NIHSS, Escala de Glasgow)",
+                    "Dor Lombar na APS: Abordagem e Red Flags",
+                    "Doenças Exantemáticas em Adultos (Sarampo, Papeira/Caxumba, Rubéola)",
+                    "Segurança do Doente: Metas internacionais e prevenção de erros",
+                    "Preenchimento de Documentos: Atestado de Óbito e Declaração de Nascido Vivo (DNV)",
+                    "Cuidados Paliativos e Comunicação de Notícias Difíceis (Protocolo SPIKES)",
+                    "Atendimento à Violência Sexual: Profilaxia de urgência (IST/HIV) e contraceção",
+                    "Toxicologia Clínica e Acidentes por Animais Peçonhentos (Ofidismo, escorpiões)",
+                    "Bioética e Terminalidade: Autonomia, distanásia e diretivas antecipadas",
+                    "Saúde de Populações Específicas: Indígena, LGBTQIA+, situação de rua e prisional"
+                ]
+            },
+            {
+                title: "Alta Prioridade (Domínio Obrigatório)",
+                items: [
+                    "Estratégia Saúde da Família (ESF) e Atributos da Atenção Primária",
+                    "História, Princípios e Diretrizes do SUS",
+                    "Evolução da Legislação e Financiamento do SUS",
+                    "Indicadores de Saúde e Coeficientes Epidemiológicos",
+                    "Níveis de Prevenção (Primária, Secundária, Terciária e Quaternária)",
+                    "Propriedades dos Testes Diagnósticos (Sensibilidade, Especificidade, Valores Preditivos)",
+                    "Desenhos de Estudos Epidemiológicos (Coorte, Caso-Controlo, Ensaios)",
+                    "Bioestatística Aplicada e Medicina Baseada na Evidência (MBE)",
+                    "Calendário Nacional de Vacinação e Vacinas Especiais",
+                    "Identificação de Maus-tratos e Violência na Infância",
+                    "Assistência ao Pré-Natal de Baixo Risco",
+                    "Modificações Fisiológicas do Organismo Materno",
+                    "Fisiologia do Aleitamento Materno",
+                    "Alimentação Infantil e Introdução Alimentar",
+                    "Vigilância do Crescimento e Desenvolvimento Infantil",
+                    "Puberdade Normal e Fisiologia do Crescimento",
+                    "Triagem Neonatal (Teste do Pezinho, Orelhinha, Olhinho e Coraçãozinho)",
+                    "Hipertensão Arterial Sistémica (HAS): Diagnóstico e Metas Ambulatoriais",
+                    "Diabetes Mellitus (DM): Diagnóstico e Critérios de Rastreio",
+                    "Asma e DPOC: Manejo Crónico e Exacerbações",
+                    "Diagnóstico e Tratamento da Tuberculose",
+                    "Arboviroses (Dengue, Zika, Chikungunya)",
+                    "HIV e SIDA na Infância e Transmissão Vertical",
+                    "Manejo do HIV/SIDA no Adulto",
+                    "Diagnóstico e Manejo Inicial da Sífilis",
+                    "Hepatites Virais (Diagnóstico e Formas de Transmissão)",
+                    "Corrimentos Vaginais e Vaginose",
+                    "Doença Inflamatória Pélvica (DIP)",
+                    "Lesões Precursoras e Cancro do Colo do Útero (Rastreio)",
+                    "Propedêutica Mamária e Rastreio do Cancro da Mama",
+                    "Transtornos do Humor (Depressão e Transtorno Bipolar)",
+                    "Transtornos Psicóticos e Esquizofrenia",
+                    "Emergências Psiquiátricas e Risco de Suicídio",
+                    "Demências (Alzheimer e Outras)",
+                    "Grandes Síndromes Geriátricas",
+                    "Avaliação Geriátrica Ampla/Global (AGA)"
+                ]
+            },
+            {
+                title: "Prioridade Média (Foco em Diagnóstico e Semiologia)",
+                items: [
+                    "Avaliação Global do Hemograma",
+                    "Anemias Hipoproliferativas (Ferropénica e de Doença Crónica)",
+                    "Anemias Macrocíticas e Hemolíticas",
+                    "Fisiologia da Hemostasia e Coagulação",
+                    "Equilíbrio Ácido-Base e Gasometria Arterial",
+                    "Distúrbios Hidroeletrolíticos (Sódio e Potássio)",
+                    "Lesão Renal Aguda (LRA) e Doença Renal Crónica (DRC)",
+                    "Síndromes Glomerulares (Glomerulonefrites e Síndrome Nefrótica)",
+                    "Insuficiência Cardíaca (IC): Fisiopatologia e Exame Físico",
+                    "Arritmias Cardíacas (Identificação Clínica e ECG)",
+                    "Abordagem da Dor Torácica na Emergência",
+                    "Tromboembolismo Pulmonar (TEP)",
+                    "Pneumonias Adquiridas na Comunidade no Adulto",
+                    "Derrame Pleural: Abordagem Diagnóstica",
+                    "Doença do Refluxo Gastroesofágico (DRGE)",
+                    "Úlcera Péptica e Gastrites",
+                    "Doenças Inflamatórias Intestinais (Crohn e Retocolite/Colite Ulcerosa)",
+                    "Abdómen Agudo Inflamatório (Apendicite e Colecistite)",
+                    "Colelitíase e Complicações Biliares",
+                    "Obstrução Intestinal e Perfuração de Vísceras",
+                    "Fisiologia e Patologias da Tiroide",
+                    "Osteoporose e Doenças Osteometabólicas",
+                    "Semiologia Reumatológica e Artrite Reumatoide",
+                    "Lúpus Eritematoso Sistémico (LES)",
+                    "Vasculites e Colagenoses (Foco em Diagnóstico Diferencial)",
+                    "Abordagem Inicial ao Acidente Vascular Cerebral (AVC)",
+                    "Meningites e Encefalites (Clínica e Diagnóstico por Líquor)",
+                    "Doença de Parkinson e Síndromes Parkinsonianas",
+                    "Infeção do Trato Urinário (ITU) na Gestante e no Adulto",
+                    "Infeção do Trato Urinário em Pediatria",
+                    "Febre sem Sinais Localizatórios na Infância",
+                    "Diarreia Aguda e Terapia de Reidratação Oral (TRO)",
+                    "Infeções das Vias Aéreas Superiores (IVAS) na Infância",
+                    "Pneumonias Adquiridas na Comunidade (PAC) em Pediatria",
+                    "Sépsis Neonatal e Desconforto Respiratório do Recém-Nascido",
+                    "Reanimação Neonatal em Sala de Partos",
+                    "Desnutrição Energético-Proteica e Deficiências Vitamínicas",
+                    "Ecografia em Obstetrícia (Indicações e Achados Básicos)",
+                    "Mecanismo de Parto e Assistência ao Trabalho de Parto",
+                    "Avaliação da Vitalidade Fetal e Sofrimento Fetal Agudo",
+                    "Avaliação da Vitalidade Fetal Crónica e RCIU",
+                    "Sangramentos da Primeira Metade da Gestação (Abortamento, Ectópica, Mola)",
+                    "Prevenção de Parto Prematuro e Amniorrexe Prematura",
+                    "Hemorragia Pós-Parto (HPP): Prevenção e Manejo",
+                    "Fisiologia do Ciclo Menstrual e Amenorreias",
+                    "Semiologia e Embriologia Genital Feminina",
+                    "Infertilidade Conjugal e Endometriose",
+                    "Climatério e Terapia de Reposição Hormonal",
+                    "Hemorragia Uterina Anormal e Pólipos/Miomas",
+                    "Incontinência Urinária e Prolapsos Genitais",
+                    "Princípios do Uso Racional de Antibióticos",
+                    "Atendimento Inicial ao Trauma (Protocolo ABCDE)",
+                    "Traumatismo Cranioencefálico (TCE)",
+                    "Traumatismo Raquimedular (TRM)",
+                    "Suporte Básico de Vida (BLS) e Avançado (ACLS)",
+                    "Choque: Fisiopatologia, Classificação e Reanimação Volêmica",
+                    "Emergências Glicémicas (Cetoacidose e Estado Hiperosmolar)",
+                    "Dermatologia Clínica: Lesões Elementares e Exantemáticas",
+                    "Otorrinolaringologia: Otites, Sinusites e Rinites",
+                    "Oftalmologia para o Generalista: Olho Vermelho e Acuidade Visual",
+                    "Medicina do Trabalho: Doenças Ocupacionais e Síndrome de Burnout"
+                ]
+            },
+            {
+                title: "Prioridade Baixa (Revisão Rápida)",
+                items: [
+                    "Cardiopatias Congénitas e Protocolo PALS",
+                    "Valvopatias Mitral e Aórtica",
+                    "Aneurisma da Aorta e Dissecção Aórtica",
+                    "Síndrome do Desconforto Respiratório Agudo (SDRA) e Ventilação Mecânica",
+                    "Patologias da Glândula Suprarrenal e Feocromocitoma",
+                    "Cirurgia Bariátrica: Indicações e Manejo Nutricional",
+                    "Cirurgia Pediátrica: Patologias Abdominais Comuns",
+                    "Anestesiologia: Avaliação Pré-Anestésica e Farmacologia Básica"
+                ]
+            }
+        ];
+
+        // Variáveis de Estado
+        let totalItems = 121;
+        let globalCounter = 1;
+        
+        // Carrega progresso salvo ou cria um novo objeto
+        let savedProgress = JSON.parse(localStorage.getItem('enamedProgress')) || {};
+
+        function renderSchedule() {
+            const container = document.getElementById('scheduleContent');
+            container.innerHTML = '';
+
+            scheduleData.forEach((category, catIndex) => {
+                // Criação do Header da Categoria
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                
+                const title = document.createElement('h2');
+                title.className = 'category-title';
+                title.innerText = category.title;
+                section.appendChild(title);
+
+                const ul = document.createElement('ul');
+                ul.className = 'topic-list';
+
+                category.items.forEach(itemText => {
+                    const currentId = globalCounter;
+                    const isChecked = savedProgress[currentId] ? true : false;
+
+                    const li = document.createElement('li');
+                    li.className = `topic-item ${isChecked ? 'completed' : ''}`;
+                    li.id = `item-${currentId}`;
+
+                    // Checkbox
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'checkbox-custom';
+                    checkbox.checked = isChecked;
+                    checkbox.id = `check-${currentId}`;
+                    checkbox.onchange = () => toggleCheck(currentId);
+
+                    // Label (Texto do tópico)
+                    const label = document.createElement('label');
+                    label.className = 'topic-text';
+                    label.setAttribute('for', `check-${currentId}`);
+                    label.innerHTML = `<span class="topic-number">${currentId}.</span> ${itemText}`;
+
+                    li.appendChild(checkbox);
+                    li.appendChild(label);
+                    ul.appendChild(li);
+
+                    globalCounter++;
+                });
+
+                section.appendChild(ul);
+                container.appendChild(section);
+            });
+
+            updateProgress();
+        }
+
+        function toggleCheck(id) {
+            const li = document.getElementById(`item-${id}`);
+            const checkbox = document.getElementById(`check-${id}`);
+            
+            if (checkbox.checked) {
+                li.classList.add('completed');
+                savedProgress[id] = true;
+            } else {
+                li.classList.remove('completed');
+                delete savedProgress[id];
+            }
+
+            localStorage.setItem('enamedProgress', JSON.stringify(savedProgress));
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const completedCount = Object.keys(savedProgress).length;
+            const percentage = Math.round((completedCount / totalItems) * 100);
+
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').innerText = `${completedCount} / ${totalItems} concluídos (${percentage}%)`;
+        }
+
+        function resetProgress() {
+            if(confirm("Tem certeza que deseja zerar todo o seu progresso?")) {
+                localStorage.removeItem('enamedProgress');
+                savedProgress = {};
+                globalCounter = 1; // Reseta o contador para renderizar novamente
+                renderSchedule();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Inicializa o app
+        renderSchedule();
+
+    </script>
+</body>
+</html>
